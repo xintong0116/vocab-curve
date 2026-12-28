@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VocabCurve - 學測 7000 單記憶曲線單詞庫</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-hover: #263449;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-dark: #0284c7;
+      --green: #22c55e;
+      --yellow: #eab308;
+      --red: #ef4444;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; padding: 16px; display: flex; flex-direction: column; align-items: center; }
+    .container { width: 100%; max-width: 720px; }
+    header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
+    h1 { font-size: 1.4rem; color: var(--accent); letter-spacing: 0.5px; }
+    .stats { display: flex; gap: 10px; flex-wrap: wrap; font-size: 0.85rem; }
+    .stat-pill { background: var(--card); border: 1px solid var(--border); padding: 6px 12px; border-radius: 999px; }
+    .stat-pill b { color: var(--accent); }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; align-items: center; }
+    select, button, label.btn-file {
+      background: var(--card); color: var(--text); border: 1px solid var(--border);
+      padding: 8px 14px; border-radius: 8px; font-size: 0.9rem; cursor: pointer; transition: 0.15s;
+    }
+    button:hover, label.btn-file:hover, select:hover { background: var(--card-hover); border-color: var(--accent); }
+    .btn-primary { background: var(--accent-dark); border-color: var(--accent); }
+    .btn-primary:hover { background: var(--accent); color: #0f172a; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 16px; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+    .tab { background: transparent; border: none; color: var(--muted); font-size: 0.95rem; padding: 6px 12px; border-radius: 6px; cursor: pointer; }
+    .tab.active { background: var(--card); color: var(--accent); font-weight: bold; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 28px 24px; min-height: 280px; display: flex; flex-direction: column; justify-content: space-between;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+    }
+    .card-top { display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem; color: var(--muted); }
+    .badge { padding: 3px 8px; border-radius: 6px; font-weight: 600; font-size: 0.78rem; background: #0f172a; border: 1px solid var(--border); }
+    .badge-lv { color: var(--accent); border-color: var(--accent); }
+    .word-area { text-align: center; margin: 20px 0; }
+    .word { font-size: 2.5rem; font-weight: 800; letter-spacing: 0.5px; margin-bottom: 6px; }
+    .kk-row { display: inline-flex; align-items: center; gap: 10px; color: var(--muted); font-size: 1.05rem; }
+    .speak-btn { padding: 4px 10px; font-size: 0.85rem; border-radius: 999px; }
+    .meaning-box { display: none; border-top: 1px dashed var(--border); padding-top: 16px; margin-top: 12px; text-align: left; }
+    .meaning-box.show { display: block; }
+    .zh { font-size: 1.25rem; font-weight: 700; color: #fde047; margin-bottom: 10px; }
+    .section-label { font-size: 0.78rem; color: var(--accent); text-transform: uppercase; letter-spacing: 1px; margin-top: 10px; margin-bottom: 4px; }
+    .example { font-size: 0.98rem; line-height: 1.5; color: #e2e8f0; }
+    .example-zh { font-size: 0.9rem; color: var(--muted); margin-top: 2px; }
+    .collocation { display: inline-block; background: #0f172a; border: 1px solid var(--border); padding: 3px 8px; border-radius: 6px; font-size: 0.85rem; margin: 2px 4px 2px 0; color: #cbd5e1; }
+    .actions { display: flex; gap: 10px; margin-top: 18px; justify-content: center; flex-wrap: wrap; }
+    .btn-forget { background: rgba(239,68,68,0.15); border-color: var(--red); color: #fca5a5; flex: 1; min-width: 120px; }
+    .btn-forget:hover { background: var(--red); color: #fff; }
+    .btn-remember { background: rgba(34,197,94,0.15); border-color: var(--green); color: #86efac; flex: 1; min-width: 120px; }
+    .btn-remember:hover { background: var(--green); color: #0f172a; }
+    .btn-show { width: 100%; padding: 12px; font-size: 1rem; font-weight: bold; }
+    .list-item {
+      background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px 16px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    }
+    .list-item-main { flex: 1; }
+    .list-item-word { font-weight: 700; font-size: 1.05rem; }
+    .list-item-sub { font-size: 0.85rem; color: var(--muted); margin-top: 2px; }
+    .list-item-stage { font-size: 0.78rem; color: var(--accent); text-align: right; white-space: nowrap; }
+    .empty { text-align: center; padding: 40px 20px; color: var(--muted); }
+    .toast {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+      background: var(--accent-dark); color: #fff; padding: 10px 18px; border-radius: 999px;
+      font-size: 0.9rem; display: none; box-shadow: 0 6px 20px rgba(0,0,0,0.4);
+    }
+    input[type="file"] { display: none; }
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.65); display: none;
+      align-items: center; justify-content: center; padding: 16px; z-index: 10;
+    }
+    .modal { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px; width: 100%; max-width: 440px; }
+    .modal h2 { font-size: 1.15rem; margin-bottom: 12px; color: var(--accent); }
+    .field { margin-bottom: 10px; }
+    .field label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 4px; }
+    .field input, .field select { width: 100%; background: #0f172a; border: 1px solid var(--border); color: var(--text); padding: 8px 10px; border-radius: 6px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>VocabCurve 記憶曲線單詞庫</h1>
+      <div class="stats">
+        <div class="stat-pill">總字數 <b id="statTotal">0</b></div>
+        <div class="stat-pill">待複習 <b id="statDue">0</b></div>
+        <div class="stat-pill">已精通 <b id="statMastered">0</b></div>
+      </div>
+    </header>
+
+    <div class="controls">
+      <select id="levelFilter" title="選擇單字分級">
+        <option value="all">全部 Level (1~7)</option>
+        <option value="1">Level 1</option>
+        <option value="2">Level 2</option>
+        <option value="3">Level 3</option>
+        <option value="4">Level 4</option>
+        <option value="5">Level 5</option>
+        <option value="6">Level 6</option>
+        <option value="7">Level 7</option>
+      </select>
+      <button class="btn-primary" id="btnAddWord">＋ 新增單字</button>
+      <label class="btn-file">
+        匯入 JSON/CSV
+        <input type="file" id="fileImport" accept=".json,.csv" />
+      </label>
+      <button id="btnExport">匯出進度</button>
+      <button id="btnFastForward" title="模擬時間推進 1 天來測試複習提醒">⏩ 快轉 +1天</button>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" data-tab="study">今日複習</button>
+      <button class="tab" data-tab="browse">瀏覽字庫</button>
+    </div>
+
+    <main id="studyView"></main>
+    <main id="browseView" style="display:none;"></main>
+  </div>
+
+  <!-- 新增單字 Modal -->
+  <div class="modal-bg" id="addModal">
+    <div class="modal">
+      <h2>新增自訂單字</h2>
+      <div class="field"><label>英文單字 *</label><input id="inWord" placeholder="例如：abandon" /></div>
+      <div class="field"><label>Level (1~7)</label>
+        <select id="inLevel">
+          <option value="1">1</option><option value="2">2</option><option value="3">3</option>
+          <option value="4" selected>4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option>
+        </select>
+      </div>
+      <div class="field"><label>詞性 & 中文解釋 *</label><input id="inMeaning" placeholder="例如：v. 放棄；拋棄" /></div>
+      <div class="field"><label>KK 音標</label><input id="inKK" placeholder="例如：[əˋbændən]" /></div>
+      <div class="field"><label>例句</label><input id="inEx" placeholder="例如：Never abandon your dreams." /></div>
+      <div class="field"><label>例句翻譯</label><input id="inExZh" placeholder="例如：永遠不要放棄你的夢想。" /></div>
+      <div class="field"><label>常見搭配詞（用逗號分隔）</label><input id="inColloc" placeholder="例如：abandon oneself to, abandon ship" /></div>
+      <div class="actions">
+        <button id="btnCancelAdd">取消</button>
+        <button class="btn-primary" id="btnSaveAdd">儲存單字</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // 7 階段記憶曲線間隔（單位：小時）：1、2、4、8、15、22、30 天
+    const INTERVALS_HOURS = [24, 48, 96, 192, 360, 528, 720];
+    const STAGE_LABELS = [
+      "新字",
+      "第1階 (1天)",
+      "第2階 (2天)",
+      "第3階 (4天)",
+      "第4階 (8天)",
+      "第5階 (15天)",
+      "第6階 (22天)",
+      "已精通 (30天)"
+    ];
+    const STORAGE_KEY = "vocab_curve_data_v2";
+    const OFFSET_KEY = "vocab_curve_time_offset_v2";
+
+    const DEFAULT_WORDS = [
+      { id: "w1", word: "abandon", level: 4, pos: "v.", zh: "放棄；拋棄", kk: "[əˋbændən]", example: "They had to abandon the car in the snow.", exampleZh: "他們只好把車棄置在雪地裡。", collocations: ["abandon hope", "abandon oneself to"] },
+      { id: "w2", word: "accomplish", level: 4, pos: "v.", zh: "達成；完成", kk: "[əˋkɑmplɪʃ]", example: "She worked hard to accomplish her goal.", exampleZh: "她努力工作以達成目標。", collocations: ["accomplish a mission", "accomplish a task"] },
+      { id: "w3", word: "benefit", level: 2, pos: "n./v.", zh: "利益；有益於", kk: "[ˋbɛnəfɪt]", example: "Regular exercise benefits both body and mind.", exampleZh: "規律運動對身心都有益處。", collocations: ["benefit from", "mutual benefit"] },
+      { id: "w4", word: "concentrate", level: 3, pos: "v.", zh: "專心；集中", kk: "[ˋkɑnsən͵tret]", example: "I can't concentrate with all this noise.", exampleZh: "這麼吵我沒辦法專心。", collocations: ["concentrate on", "concentrate one's mind"] },
+      { id: "w5", word: "demonstrate", level: 5, pos: "v.", zh: "示範；證明", kk: "[ˋdɛmən͵stret]", example: "The experiment clearly demonstrates the theory.", exampleZh: "這個實驗清楚地證明了該理論。", collocations: ["demonstrate against", "demonstrate how to"] },
+      { id: "w6", word: "essential", level: 3, pos: "adj.", zh: "必要的；本質的", kk: "[əˋsɛnʃəl]", example: "Water is essential for all living things.", exampleZh: "水對所有生物都是不可或缺的。", collocations: ["be essential to", "essential element"] },
+      { id: "w7", word: "inevitable", level: 6, pos: "adj.", zh: "不可避免的", kk: "[ɪnˋɛvətəb!]", example: "Change is an inevitable part of life.", exampleZh: "改變是人生中不可避免的一部分。", collocations: ["inevitable result", "seem inevitable"] },
+      { id: "w8", word: "ambiguous", level: 7, pos: "adj.", zh: "模稜兩可的；含糊的", kk: "[æmˋbɪgjʊəs]", example: "His answer was too ambiguous to understand.", exampleZh: "他的回答太含糊了，讓人難以理解。", collocations: ["ambiguous statement", "ambiguous attitude"] }
+    ];
+
+    let timeOffsetMs = Number(localStorage.getItem(OFFSET_KEY) || 0);
+    let words = loadWords();
+    let currentTab = "study";
+    let currentCard = null;
+    let answerRevealed = false;
+
+    function now() { return Date.now() + timeOffsetMs; }
+
+    function loadWords() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      } catch (e) {}
+      return DEFAULT_WORDS.map(w => ({ ...w, stage: 0, nextReview: 0 }));
+    }
+
+    function saveWords() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(words));
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.display = "block";
+      clearTimeout(el._t);
+      el._t = setTimeout(() => { el.style.display = "none"; }, 2200);
+    }
+
+    function speak(text) {
+      if (!("speechSynthesis" in window)) return showToast("此瀏覽器不支援語音發音");
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "en-US";
+      u.rate = 0.92;
+      window.speechSynthesis.speak(u);
+    }
+
+    function getFilteredWords() {
+      const lv = document.getElementById("levelFilter").value;
+      if (lv === "all") return words;
+      return words.filter(w => String(w.level) === String(lv));
+    }
+
+    function getDueWords() {
+      const t = now();
+      return getFilteredWords().filter(w => (w.nextReview || 0) <= t).sort((a, b) => (a.nextReview || 0) - (b.nextReview || 0));
+    }
+
+    function updateStats() {
+      const list = getFilteredWords();
+      const due = getDueWords();
+      const mastered = list.filter(w => (w.stage || 0) >= INTERVALS_HOURS.length).length;
+      document.getElementById("statTotal").textContent = list.length;
+      document.getElementById("statDue").textContent = due.length;
+      document.getElementById("statMastered").textContent = mastered;
+    }
+
+    function renderStudy() {
+      const box = document.getElementById("studyView");
+      const due = getDueWords();
+      if (due.length === 0) {
+        currentCard = null;
+        box.innerHTML = `<div class="card empty">
+          <p style="font-size:1.2rem;margin-bottom:8px;">🎉 這個 Level 目前都複習完了！</p>
+          <p>可以切換其他 Level、新增單字，或按上方「⏩ 快轉 +1天」測試下次複習。</p>
+        </div>`;
+        return;
+      }
+      if (!currentCard || !due.some(w => w.id === currentCard.id)) {
+        currentCard = due[0];
+        answerRevealed = false;
+      }
+      const w = currentCard;
+      const stage = w.stage || 0;
+      const collocHtml = (w.collocations || []).map(c => `<span class="collocation">${escapeHtml(c)}</span>`).join("");
+
+      box.innerHTML = `
+        <div class="card">
+          <div class="card-top">
+            <span class="badge badge-lv">Level ${w.level}</span>
+            <span class="badge">${STAGE_LABELS[Math.min(stage, STAGE_LABELS.length - 1)]}</span>
+          </div>
+          <div class="word-area">
+            <div class="word">${escapeHtml(w.word)}</div>
+            <div class="kk-row">
+              <span>${escapeHtml(w.kk || "")}</span>
+              <button class="speak-btn" onclick="speak('${escapeAttr(w.word)}')">🔊 發音</button>
+            </div>
+            <div class="meaning-box ${answerRevealed ? "show" : ""}" id="meaningBox">
+              <div class="zh">${escapeHtml(w.pos || "")} ${escapeHtml(w.zh || "")}</div>
+              ${w.example ? `
+                <div class="section-label">例句
+                  <button class="speak-btn" style="margin-left:6px;padding:2px 8px;font-size:0.75rem;" onclick="speak('${escapeAttr(w.example)}')">🔊 唸例句</button>
+                </div>
+                <div class="example">${escapeHtml(w.example)}</div>
+                <div class="example-zh">${escapeHtml(w.exampleZh || "")}</div>
+              ` : ""}
+              ${collocHtml ? `<div class="section-label">常見搭配詞</div><div>${collocHtml}</div>` : ""}
+            </div>
+          </div>
+          <div class="actions">
+            ${!answerRevealed
+              ? `<button class="btn-primary btn-show" onclick="revealAnswer()">顯示中文、例句與搭配詞</button>`
+              : `<button class="btn-forget" onclick="markWord(false)">忘記了（1天後重背）</button>
+                 <button class="btn-remember" onclick="markWord(true)">記住了（進下一階段）</button>`
+            }
+          </div>
+        </div>
+      `;
+    }
+
+    function revealAnswer() {
+      answerRevealed = true;
+      renderStudy();
+    }
+
+    function markWord(remembered) {
+      if (!currentCard) return;
+      const target = words.find(w => w.id === currentCard.id);
+      if (!target) return;
+      if (remembered) {
+        const nextStage = Math.min((target.stage || 0) + 1, INTERVALS_HOURS.length);
+        target.stage = nextStage;
+        const hrs = INTERVALS_HOURS[Math.min(nextStage - 1, INTERVALS_HOURS.length - 1)];
+        target.nextReview = now() + hrs * 3600 * 1000;
+        showToast(`✅ 「${target.word}」將於 ${hrs / 24} 天後複習`);
+      } else {
+        target.stage = 0;
+        target.nextReview = now() + 24 * 3600 * 1000;
+        showToast(`🔄 「${target.word}」退回第 1 天重背`);
+      }
+      saveWords();
+      currentCard = null;
+      answerRevealed = false;
+      updateStats();
+      renderStudy();
+    }
+
+    function renderBrowse() {
+      const box = document.getElementById("browseView");
+      const list = getFilteredWords();
+      if (list.length === 0) {
+        box.innerHTML = `<div class="empty">目前這個 Level 沒有單字。</div>`;
+        return;
+      }
+      box.innerHTML = list.map(w => {
+        const stage = w.stage || 0;
+        const diffHrs = Math.max(1, Math.round((w.nextReview - now()) / 3600000));
+        const dueText = (w.nextReview || 0) <= now()
+          ? "待複習"
+          : (diffHrs >= 24 ? `${Math.round(diffHrs / 24)} 天後` : `${diffHrs} 小時後`);
+        return `
+          <div class="list-item">
+            <div class="list-item-main">
+              <div class="list-item-word">${escapeHtml(w.word)} <span style="color:var(--muted);font-weight:400;font-size:0.85rem;">Lv.${w.level} ${escapeHtml(w.kk || "")}</span></div>
+              <div class="list-item-sub">${escapeHtml(w.pos || "")} ${escapeHtml(w.zh || "")}</div>
+            </div>
+            <div class="list-item-stage">${STAGE_LABELS[Math.min(stage, STAGE_LABELS.length - 1)]}<br/>${dueText}</div>
+            <button class="speak-btn" onclick="speak('${escapeAttr(w.word)}')">🔊</button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function render() {
+      updateStats();
+      document.getElementById("studyView").style.display = currentTab === "study" ? "block" : "none";
+      document.getElementById("browseView").style.display = currentTab === "browse" ? "block" : "none";
+      if (currentTab === "study") renderStudy();
+      else renderBrowse();
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+    }
+    function escapeAttr(s) {
+      return String(s).replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+    }
+
+    // Tabs
+    document.querySelectorAll(".tab").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentTab = btn.dataset.tab;
+        render();
+      });
+    });
+
+    document.getElementById("levelFilter").addEventListener("change", () => {
+      currentCard = null;
+      render();
+    });
+
+    // Fast forward +1 day (24h)
+    document.getElementById("btnFastForward").addEventListener("click", () => {
+      timeOffsetMs += 24 * 3600 * 1000;
+      localStorage.setItem(OFFSET_KEY, String(timeOffsetMs));
+      showToast("⏩ 時間已快轉 1 天");
+      render();
+    });
+
+    // Add Word Modal
+    const modal = document.getElementById("addModal");
+    document.getElementById("btnAddWord").addEventListener("click", () => { modal.style.display = "flex"; });
+    document.getElementById("btnCancelAdd").addEventListener("click", () => { modal.style.display = "none"; });
+    document.getElementById("btnSaveAdd").addEventListener("click", () => {
+      const word = document.getElementById("inWord").value.trim();
+      const zh = document.getElementById("inMeaning").value.trim();
+      if (!word || !zh) return showToast("請填寫英文單字與中文解釋");
+      words.unshift({
+        id: "u_" + Date.now(),
+        word,
+        level: Number(document.getElementById("inLevel").value),
+        pos: "",
+        zh,
+        kk: document.getElementById("inKK").value.trim(),
+        example: document.getElementById("inEx").value.trim(),
+        exampleZh: document.getElementById("inExZh").value.trim(),
+        collocations: document.getElementById("inColloc").value.split(",").map(s => s.trim()).filter(Boolean),
+        stage: 0,
+        nextReview: 0
+      });
+      saveWords();
+      modal.style.display = "none";
+      ["inWord","inMeaning","inKK","inEx","inExZh","inColloc"].forEach(id => document.getElementById(id).value = "");
+      showToast(`已新增單字：${word}`);
+      render();
+    });
+
+    // Export JSON
+    document.getElementById("btnExport").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(words, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "vocab-curve-backup.json";
+      a.click();
+      showToast("已匯出進度 JSON 檔");
+    });
+
+    // Import JSON / CSV
+    document.getElementById("fileImport").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const text = reader.result.trim();
+          let imported = [];
+          if (file.name.toLowerCase().endsWith(".json")) {
+            const arr = JSON.parse(text);
+            if (!Array.isArray(arr)) throw new Error("JSON 必須是陣列");
+            imported = arr.map((item, idx) => ({
+              id: item.id || ("imp_" + Date.now() + "_" + idx),
+              word: item.word || item.english || "",
+              level: Number(item.level || item.lv || 1),
+              pos: item.pos || "",
+              zh: item.zh || item.meaning || item.chinese || "",
+              kk: item.kk || item.phonetic || "",
+              example: item.example || "",
+              exampleZh: item.exampleZh || "",
+              collocations: Array.isArray(item.collocations) ? item.collocations : [],
+              stage: Number(item.stage || 0),
+              nextReview: Number(item.nextReview || 0)
+            })).filter(x => x.word);
+          } else {
+            const lines = text.split(/\r?\n/).filter(Boolean);
+            lines.forEach((line, idx) => {
+              const cols = line.split(",");
+              if (idx === 0 && cols[0].toLowerCase().includes("word")) return;
+              if (!cols[0]) return;
+              imported.push({
+                id: "csv_" + Date.now() + "_" + idx,
+                word: (cols[0] || "").trim(),
+                level: Number((cols[1] || 1).trim()) || 1,
+                pos: "",
+                zh: (cols[2] || "").trim(),
+                kk: (cols[3] || "").trim(),
+                example: (cols[4] || "").trim(),
+                exampleZh: (cols[5] || "").trim(),
+                collocations: [],
+                stage: 0,
+                nextReview: 0
+              });
+            });
+          }
+          if (imported.length === 0) return showToast("沒有讀到有效單字");
+          words = imported;
+          saveWords();
+          currentCard = null;
+          showToast(`成功匯入 ${imported.length} 個單字！`);
+          render();
+        } catch (err) {
+          showToast("匯入失敗：檔案格式不符");
+        }
+      };
+      reader.readAsText(file, "utf-8");
+      e.target.value = "";
+    });
+
+    render();
+  </script>
+</body>
+</html>
