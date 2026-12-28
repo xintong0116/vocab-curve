@@ -2,316 +2,937 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VocabFarm - 單字庫風格 7000 單記憶曲線</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>像素單字庫 - 7000單田園記憶曲線</title>
   <style>
+    @import url('https://fonts.googleapis.com/css2?family=DotGothic16&family=Press+Start+2P&display=swap');
+
     :root {
-      --bg: #0f172a;
-      --panel: #1e293b;
-      --panel-2: #273549;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --green: #22c55e;
-      --amber: #f59e0b;
-      --red: #ef4444;
-      --border: #334155;
+      --sky: #5c94fc;
+      --grass: #4ea832;
+      --grass-dark: #387c23;
+      --soil: #7c4d2b;
+      --soil-wet: #4e2f18;
+      --soil-border: #3a210f;
+      --wood: #c88d55;
+      --wood-dark: #8c5a2b;
+      --cream: #fff7dc;
+      --ink: #2a1c11;
+      --red: #e53935;
+      --green: #43a047;
+      --yellow: #fdd835;
+      --blue: #1e88e5;
+      --shadow: 0 4px 0 #2a1c11;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif; }
-    body { background: var(--bg); color: var(--text); min-height: 100vh; padding: 16px; display: flex; justify-content: center; }
-    .app { width: 100%; max-width: 820px; }
-    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; }
-    h1 { font-size: 1.35rem; color: var(--accent); }
-    .hud { display: flex; flex-wrap: wrap; gap: 8px; font-size: 0.85rem; }
-    .chip { background: var(--panel); border: 1px solid var(--border); padding: 6px 12px; border-radius: 999px; }
-    .chip b { color: #fde047; }
-    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; align-items: center; }
-    select, button, label.btn {
-      background: var(--panel); color: var(--text); border: 1px solid var(--border);
-      padding: 8px 12px; border-radius: 8px; font-size: 0.88rem; cursor: pointer;
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "DotGothic16", "PingFang TC", "Microsoft JhengHei", monospace;
+      image-rendering: pixelated;
     }
-    button:hover, label.btn:hover, select:hover { border-color: var(--accent); background: var(--panel-2); }
-    .btn-primary { background: #0284c7; border-color: var(--accent); font-weight: 600; }
-    .tabs { display: flex; gap: 8px; border-bottom: 1px solid var(--border); padding-bottom: 8px; margin-bottom: 14px; }
-    .tab { background: transparent; border: none; color: var(--muted); padding: 6px 12px; border-radius: 8px; font-weight: 600; }
-    .tab.active { background: var(--panel); color: var(--accent); }
+
+    body {
+      background:
+        repeating-linear-gradient(0deg, rgba(255,255,255,0.04) 0px, rgba(255,255,255,0.04) 4px, transparent 4px, transparent 8px),
+        linear-gradient(180deg, #4b86e8 0%, #7cc4fa 26%, #4ea832 26%, #3d8a27 100%);
+      min-height: 100vh;
+      color: var(--ink);
+      padding: 12px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .game-shell {
+      width: 100%;
+      max-width: 780px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* 像素風木框面板 */
+    .panel {
+      background: var(--cream);
+      border: 4px solid var(--ink);
+      box-shadow: var(--shadow), inset 0 0 0 3px #e6d39c;
+      padding: 12px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .title-box h1 {
+      font-size: 1.45rem;
+      letter-spacing: 1px;
+      text-shadow: 2px 2px 0 #e6d39c;
+    }
+    .title-box small {
+      color: #6b4e31;
+      font-size: 0.85rem;
+    }
+
+    .hud {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.88rem;
+    }
+    .hud-badge {
+      background: #2a1c11;
+      color: #fff7dc;
+      border: 3px solid #8c5a2b;
+      padding: 4px 10px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .hud-badge b { color: var(--yellow); }
+
+    /* 像素按鈕 */
+    .btn, label.btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: var(--wood);
+      color: var(--ink);
+      border: 3px solid var(--ink);
+      box-shadow: 0 3px 0 var(--ink), inset 0 2px 0 #e5b887;
+      padding: 7px 12px;
+      font-size: 0.92rem;
+      font-weight: bold;
+      cursor: pointer;
+      text-decoration: none;
+      user-select: none;
+    }
+    .btn:active, label.btn:active {
+      transform: translateY(3px);
+      box-shadow: none;
+    }
+    .btn-green { background: #64c445; box-shadow: 0 3px 0 var(--ink), inset 0 2px 0 #9be67c; }
+    .btn-blue { background: #4cb0f5; box-shadow: 0 3px 0 var(--ink), inset 0 2px 0 #99d4ff; }
+    .btn-yellow { background: #f8d249; box-shadow: 0 3px 0 var(--ink), inset 0 2px 0 #ffea8a; }
+    .btn-red { background: #e86258; color: #fff; box-shadow: 0 3px 0 var(--ink), inset 0 2px 0 #ff9991; }
+    .btn-dark { background: #3b2a1c; color: var(--cream); box-shadow: 0 3px 0 #140e09; }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .toolbar-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
     input[type="file"] { display: none; }
 
-    /* 地塊格子 */
-    .plots-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
-    .plot {
-      background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 12px;
-      cursor: pointer; transition: 0.15s; display: flex; flex-direction: column; gap: 6px;
+    /* 分頁列 */
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
     }
-    .plot:hover { transform: translateY(-2px); border-color: var(--accent); }
-    .plot.due { border-color: var(--amber); box-shadow: 0 0 0 1px rgba(245,158,11,0.35); }
-    .plot.harvest { border-color: var(--green); }
-    .plot-top { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--muted); }
-    .plot-title { font-weight: 700; font-size: 1rem; }
-    .bar { height: 6px; background: #0f172a; border-radius: 999px; overflow: hidden; }
-    .bar > i { display: block; height: 100%; background: var(--green); }
+    .tab {
+      background: #b08b63;
+      color: var(--ink);
+      border: 3px solid var(--ink);
+      border-bottom: none;
+      padding: 8px 14px;
+      font-size: 0.95rem;
+      font-weight: bold;
+      cursor: pointer;
+      margin-bottom: -4px;
+      position: relative;
+      z-index: 1;
+    }
+    .tab.active {
+      background: var(--cream);
+      z-index: 3;
+      padding-bottom: 11px;
+    }
 
-    /* 刷卡區 */
-    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 24px; }
-    .card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; font-size: 0.85rem; color: var(--muted); }
-    .word { font-size: 2.3rem; font-weight: 800; text-align: center; }
-    .kk { text-align: center; color: var(--muted); margin: 6px 0 14px; }
-    .reveal { display: none; border-top: 1px dashed var(--border); padding-top: 14px; margin-top: 10px; }
-    .reveal.show { display: block; }
-    .zh { font-size: 1.2rem; font-weight: 700; color: #fde047; margin-bottom: 8px; }
-    .ex { color: #e2e8f0; line-height: 1.5; }
-    .ex-zh { color: var(--muted); font-size: 0.9rem; margin-top: 2px; }
-    .tags { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px; }
-    .tag { font-size: 0.8rem; background: #0f172a; border: 1px solid var(--border); padding: 3px 8px; border-radius: 6px; color: #cbd5e1; }
-    .actions { display: flex; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
-    .actions button { flex: 1; min-width: 130px; padding: 11px; font-weight: 700; }
-    .bad { background: rgba(239,68,68,0.18); border-color: var(--red); color: #fca5a5; }
-    .good { background: rgba(34,197,94,0.18); border-color: var(--green); color: #86efac; }
+    /* 田園等級選擇 */
+    .level-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .lv-btn {
+      padding: 5px 10px;
+      font-size: 0.85rem;
+      border: 3px solid var(--ink);
+      background: #d9c598;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    .lv-btn.active {
+      background: var(--yellow);
+      box-shadow: 0 2px 0 var(--ink);
+    }
 
-    /* 烏龜與清單 */
-    .turtle-box { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
-    .turtle { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px; text-align: center; }
-    .turtle.unlocked { border-color: var(--green); }
-    .row { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; margin-bottom: 8px; display: flex; justify-content: space-between; gap: 10px; }
-    .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: #0284c7; color: #fff; padding: 9px 16px; border-radius: 999px; display: none; font-size: 0.9rem; }
+    /* 像素田園格子 */
+    .farm-ground {
+      background:
+        repeating-linear-gradient(45deg, #3c8a27 0 8px, #479e2f 8px 16px);
+      border: 4px solid var(--soil-border);
+      padding: 14px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(136px, 1fr));
+      gap: 12px;
+    }
+
+    .plot-tile {
+      background: var(--soil);
+      border: 4px solid var(--soil-border);
+      box-shadow: inset 0 0 0 3px #9c663d, 0 4px 0 #241409;
+      padding: 10px 8px;
+      text-align: center;
+      color: #fff7dc;
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.08s;
+    }
+    .plot-tile:hover { transform: translateY(-2px); }
+    .plot-tile:active { transform: translateY(2px); box-shadow: inset 0 0 0 3px #9c663d; }
+
+    .plot-tile.wet {
+      background: var(--soil-wet);
+      box-shadow: inset 0 0 0 3px #6e4526, 0 4px 0 #241409;
+    }
+    .plot-tile.due {
+      box-shadow: inset 0 0 0 3px var(--yellow), 0 0 0 2px var(--red), 0 4px 0 #241409;
+    }
+    .plot-tile.done {
+      background: #4e3b17;
+      box-shadow: inset 0 0 0 3px var(--yellow), 0 4px 0 #241409;
+    }
+
+    .plot-sprite {
+      font-size: 2rem;
+      line-height: 1.2;
+      margin: 4px 0;
+      text-shadow: 2px 2px 0 rgba(0,0,0,0.4);
+    }
+    .plot-label {
+      font-size: 0.9rem;
+      font-weight: bold;
+    }
+    .plot-sub {
+      font-size: 0.78rem;
+      color: #ffe8a3;
+      margin-top: 2px;
+    }
+    .px-bar {
+      height: 8px;
+      background: #241409;
+      border: 2px solid #1a0f07;
+      margin-top: 6px;
+    }
+    .px-bar > div {
+      height: 100%;
+      background: #7cf04f;
+    }
+
+    /* 測驗舞台 */
+    .quiz-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 3px dashed #c7b27b;
+    }
+    .mode-pill {
+      background: #2a1c11;
+      color: var(--yellow);
+      padding: 4px 10px;
+      font-size: 0.88rem;
+      border: 2px solid #8c5a2b;
+    }
+
+    .question-box {
+      background: #2a1c11;
+      color: var(--cream);
+      border: 4px solid #8c5a2b;
+      padding: 20px 14px;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+    .q-main {
+      font-size: 2rem;
+      font-weight: bold;
+      letter-spacing: 1px;
+      color: #fff;
+      word-break: break-word;
+    }
+    .q-sub {
+      font-size: 1rem;
+      color: #ffd970;
+      margin-top: 6px;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    @media (max-width: 520px) {
+      .options-grid { grid-template-columns: 1fr; }
+    }
+    .opt-btn {
+      background: #fff;
+      color: var(--ink);
+      border: 3px solid var(--ink);
+      box-shadow: 0 3px 0 var(--ink);
+      padding: 12px 10px;
+      font-size: 1rem;
+      font-weight: bold;
+      cursor: pointer;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .opt-btn:hover:not(:disabled) { background: #fff3b0; }
+    .opt-btn:disabled { cursor: default; }
+    .opt-btn.correct { background: #74e05a; }
+    .opt-btn.wrong { background: #f2746b; color: #fff; }
+    .opt-key {
+      background: var(--ink);
+      color: var(--cream);
+      padding: 2px 6px;
+      font-size: 0.8rem;
+    }
+
+    .feedback-box {
+      margin-top: 12px;
+      padding: 12px;
+      border: 3px solid var(--ink);
+      background: #efe3be;
+      display: none;
+    }
+    .feedback-box.show { display: block; }
+    .fb-title { font-size: 1.05rem; font-weight: bold; margin-bottom: 6px; }
+    .fb-detail { font-size: 0.92rem; line-height: 1.5; }
+    .colloc-tag {
+      display: inline-block;
+      background: #2a1c11;
+      color: #ffd970;
+      padding: 2px 7px;
+      font-size: 0.82rem;
+      margin: 4px 4px 0 0;
+    }
+
+    /* 字典與圖鑑 */
+    .word-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-bottom: 2px dashed #c7b27b;
+      background: #fffdf2;
+    }
+    .word-row:nth-child(even) { background: #f7eed0; }
+    .turtle-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 10px;
+    }
+    .turtle-card {
+      background: #efe3be;
+      border: 3px solid var(--ink);
+      padding: 12px;
+      text-align: center;
+      opacity: 0.6;
+    }
+    .turtle-card.unlocked {
+      background: #d7f5c4;
+      opacity: 1;
+      box-shadow: 0 3px 0 var(--ink);
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 8px 10px;
+      border: 3px solid var(--ink);
+      background: #fff;
+      font-size: 0.95rem;
+      margin-bottom: 10px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #2a1c11;
+      color: var(--yellow);
+      border: 3px solid var(--yellow);
+      padding: 8px 16px;
+      font-size: 0.92rem;
+      display: none;
+      z-index: 99;
+    }
+
+    .empty-msg {
+      text-align: center;
+      padding: 30px 12px;
+      color: #fff7dc;
+      font-size: 1rem;
+      grid-column: 1 / -1;
+    }
   </style>
 </head>
 <body>
-<div class="app">
-  <header>
-    <h1>VocabFarm 單字庫曲線版</h1>
+<div class="game-shell">
+  <!-- 頂部狀態列 -->
+  <header class="panel">
+    <div class="title-box">
+      <h1>🌱 像素單字庫：7000單田園</h1>
+      <small>記憶曲線：1 → 2 → 4 → 8 → 15 → 22 → 30 天</small>
+    </div>
     <div class="hud">
-      <div class="chip">連續打卡 <b id="hudStreak">0</b> 天</div>
-      <div class="chip">今日澆水 <b id="hudToday">0</b></div>
-      <div class="chip">字彙果 <b id="hudFruits">0</b></div>
+      <div class="hud-badge">🔥 連續 <b id="hudStreak">0</b> 天</div>
+      <div class="hud-badge">💧 今日 <b id="hudToday">0</b> 題</div>
+      <div class="hud-badge">🍎 果實 <b id="hudFruits">0</b></div>
     </div>
   </header>
 
-  <div class="toolbar">
-    <select id="levelFilter">
-      <option value="all">全部 Level (1~7)</option>
-      <option value="1">Level 1</option><option value="2">Level 2</option><option value="3">Level 3</option>
-      <option value="4">Level 4</option><option value="5">Level 5</option><option value="6">Level 6</option><option value="7">Level 7</option>
-    </select>
-    <label class="btn">匯入字庫 JSON/CSV<input type="file" id="importFile" accept=".json,.csv" /></label>
-    <button id="btnExport">匯出進度</button>
-    <button id="btnFast">+1 天測試</button>
+  <!-- 工具列 -->
+  <div class="panel toolbar">
+    <div class="toolbar-group">
+      <label class="btn btn-blue">📂 匯入 JSON/CSV<input type="file" id="fileImport" accept=".json,.csv" /></label>
+      <button class="btn btn-yellow" id="btnExport">💾 匯出備份</button>
+    </div>
+    <div class="toolbar-group">
+      <button class="btn btn-dark" id="btnFast">⏩ 快轉+1天</button>
+      <button class="btn btn-red" id="btnReset">重置進度</button>
+    </div>
   </div>
 
-  <div class="tabs">
-    <button class="tab active" data-tab="farm">字彙地塊</button>
-    <button class="tab" data-tab="study">刷卡澆水</button>
-    <button class="tab" data-tab="turtles">烏龜圖鑑</button>
-    <button class="tab" data-tab="list">A-Z 總覽</button>
-  </div>
+  <!-- 分頁 -->
+  <div>
+    <div class="tabs">
+      <button class="tab active" data-tab="farm">🌾 田園</button>
+      <button class="tab" data-tab="quiz">⚔️ 測驗</button>
+      <button class="tab" data-tab="turtles">🐢 圖鑑</button>
+      <button class="tab" data-tab="dict">📖 單字表</button>
+    </div>
 
-  <section id="tab-farm"></section>
-  <section id="tab-study" style="display:none;"></section>
-  <section id="tab-turtles" style="display:none;"></section>
-  <section id="tab-list" style="display:none;"></section>
+    <!-- 主內容區 -->
+    <main class="panel" id="view-farm"></main>
+    <main class="panel" id="view-quiz" style="display:none;"></main>
+    <main class="panel" id="view-turtles" style="display:none;"></main>
+    <main class="panel" id="view-dict" style="display:none;"></main>
+  </div>
 </div>
+
 <div class="toast" id="toast"></div>
 
 <script>
 const CURVE_DAYS = [1, 2, 4, 8, 15, 22, 30];
 const PLOT_SIZE = 10;
-const KEY_WORDS = "vocabfarm_words_v3";
-const KEY_META = "vocabfarm_meta_v3";
-const KEY_OFFSET = "vocabfarm_offset_v3";
+const KEY_WORDS = "pixel_vocab_words_v4";
+const KEY_META = "pixel_vocab_meta_v4";
+const KEY_OFFSET = "pixel_vocab_offset_v4";
 
-const STARTER = [
-  { word: "abandon", level: 4, pos: "v.", zh: "放棄；拋棄", kk: "[əˋbændən]", example: "They had to abandon the plan.", exampleZh: "他們只好放棄計畫。", collocations: ["abandon hope"] },
-  { word: "benevolent", level: 6, pos: "adj.", zh: "仁慈的；慈善的", kk: "[bəˋnɛvələnt]", example: "A benevolent donor funded the library.", exampleZh: "一位仁慈的捐贈者資助了圖書館。", collocations: ["benevolent act"] },
-  { word: "consequence", level: 4, pos: "n.", zh: "後果；結果", kk: "[ˋkɑnsə͵kwɛns]", example: "Think about the consequence first.", exampleZh: "先想想後果。", collocations: ["as a consequence"] },
-  { word: "diminish", level: 5, pos: "v.", zh: "減少；減弱", kk: "[dəˋmɪnɪʃ]", example: "His enthusiasm never diminished.", exampleZh: "他的熱情從未減退。", collocations: ["diminish in value"] },
-  { word: "eloquent", level: 7, pos: "adj.", zh: "雄辯的；有說服力的", kk: "[ˋɛləkwənt]", example: "She gave an eloquent speech.", exampleZh: "她發表了極具說服力的演說。", collocations: ["eloquent speaker"] },
-  { word: "fluctuate", level: 6, pos: "v.", zh: "波動；起伏", kk: "[ˋflʌktʃʊ͵et]", example: "Prices fluctuate during holidays.", exampleZh: "假期期間價格會起伏。", collocations: ["fluctuate between"] },
-  { word: "generate", level: 3, pos: "v.", zh: "產生；引起", kk: "[ˋdʒɛnə͵ret]", example: "Solar panels generate clean power.", exampleZh: "太陽能板產生乾淨電力。", collocations: ["generate ideas"] },
-  { word: "hesitate", level: 3, pos: "v.", zh: "猶豫", kk: "[ˋhɛzə͵tet]", example: "Don't hesitate to ask.", exampleZh: "別猶豫儘管問。", collocations: ["hesitate to do"] },
-  { word: "inevitable", level: 6, pos: "adj.", zh: "不可避免的", kk: "[ɪnˋɛvətəb!]", example: "Mistakes are inevitable when learning.", exampleZh: "學習時犯錯在所難免。", collocations: ["inevitable outcome"] },
-  { word: "justify", level: 5, pos: "v.", zh: "證明正當；辯解", kk: "[ˋdʒʌstə͵faɪ]", example: "How can you justify this delay?", exampleZh: "你怎麼替這次延誤辯解？", collocations: ["justify oneself"] }
+// 內建跨 Level 示範單字（匯入自己的 7000 單後會自動替換並切塊成各級田園）
+const STARTER_WORDS = [
+  // Level 1
+  { word: "apple", level: 1, pos: "n.", zh: "蘋果", kk: "[ˋæp!]", example: "She eats an apple every morning.", exampleZh: "她每天早上吃一顆蘋果。", collocations: ["apple pie"] },
+  { word: "bridge", level: 1, pos: "n.", zh: "橋樑", kk: "[brɪdʒ]", example: "They walked across the old bridge.", exampleZh: "他們走過那座舊橋。", collocations: ["build a bridge"] },
+  { word: "chance", level: 1, pos: "n.", zh: "機會；可能性", kk: "[tʃæns]", example: "Don't miss this good chance.", exampleZh: "別錯過這個好機會。", collocations: ["by chance", "take a chance"] },
+  { word: "decide", level: 1, pos: "v.", zh: "決定", kk: "[dɪˋsaɪd]", example: "We need to decide today.", exampleZh: "我們今天必須決定。", collocations: ["decide to do"] },
+  // Level 2
+  { word: "benefit", level: 2, pos: "n./v.", zh: "利益；有益於", kk: "[ˋbɛnəfɪt]", example: "Sports benefit your health.", exampleZh: "運動對健康有益。", collocations: ["benefit from"] },
+  { word: "compare", level: 2, pos: "v.", zh: "比較", kk: "[kəmˋpɛr]", example: "Compare the two answers carefully.", exampleZh: "仔細比較這兩個答案。", collocations: ["compare with"] },
+  { word: "discover", level: 2, pos: "v.", zh: "發現", kk: "[dɪsˋkʌvɚ]", example: "Scientists discovered a new star.", exampleZh: "科學家發現了一顆新星星。", collocations: ["discover the truth"] },
+  { word: "encourage", level: 2, pos: "v.", zh: "鼓勵", kk: "[ɪnˋkɝɪdʒ]", example: "Teachers encourage us to ask questions.", exampleZh: "老師鼓勵我們發問。", collocations: ["encourage sb to"] },
+  // Level 3
+  { word: "concentrate", level: 3, pos: "v.", zh: "專心；集中", kk: "[ˋkɑnsən͵tret]", example: "I can't concentrate in this noise.", exampleZh: "在這種噪音下我無法專心。", collocations: ["concentrate on"] },
+  { word: "essential", level: 3, pos: "adj.", zh: "必要的；關鍵的", kk: "[əˋsɛnʃəl]", example: "Sleep is essential for memory.", exampleZh: "睡眠對記憶力至關重要。", collocations: ["be essential to"] },
+  { word: "generate", level: 3, pos: "v.", zh: "產生；引起", kk: "[ˋdʒɛnə͵ret]", example: "Wind turbines generate electricity.", exampleZh: "風力發電機產生電力。", collocations: ["generate ideas"] },
+  { word: "hesitate", level: 3, pos: "v.", zh: "猶豫", kk: "[ˋhɛzə͵tet]", example: "Don't hesitate to contact me.", exampleZh: "有需要別猶豫儘管聯絡我。", collocations: ["hesitate to do"] },
+  // Level 4
+  { word: "abandon", level: 4, pos: "v.", zh: "放棄；拋棄", kk: "[əˋbændən]", example: "Never abandon your goal.", exampleZh: "永遠不要放棄目標。", collocations: ["abandon hope"] },
+  { word: "accomplish", level: 4, pos: "v.", zh: "達成；完成", kk: "[əˋkɑmplɪʃ]", example: "She accomplished the mission.", exampleZh: "她完成了任務。", collocations: ["accomplish a goal"] },
+  { word: "consequence", level: 4, pos: "n.", zh: "後果；結果", kk: "[ˋkɑnsə͵kwɛns]", example: "Face the consequence bravely.", exampleZh: "勇敢面對後果。", collocations: ["as a consequence"] },
+  { word: "distinguish", level: 4, pos: "v.", zh: "區分；辨別", kk: "[dɪˋstɪŋgwɪʃ]", example: "It is hard to distinguish the twins.", exampleZh: "很難區分這對雙胞胎。", collocations: ["distinguish A from B"] },
+  // Level 5
+  { word: "demonstrate", level: 5, pos: "v.", zh: "示範；證明", kk: "[ˋdɛmən͵stret]", example: "The coach demonstrated the pitch.", exampleZh: "教練示範了這個投球動作。", collocations: ["demonstrate how to"] },
+  { word: "diminish", level: 5, pos: "v.", zh: "減少；減弱", kk: "[dəˋmɪnɪʃ]", example: "His energy did not diminish.", exampleZh: "他的精力沒有減退。", collocations: ["diminish in size"] },
+  { word: "justify", level: 5, pos: "v.", zh: "證明正當；辯解", kk: "[ˋdʒʌstə͵faɪ]", example: "You must justify your decision.", exampleZh: "你必須為你的決定說明理由。", collocations: ["justify oneself"] },
+  { word: "perspective", level: 5, pos: "n.", zh: "觀點；角度", kk: "[pɚˋspɛktɪv]", example: "Look at it from another perspective.", exampleZh: "從另一個角度看這件事。", collocations: ["in perspective"] },
+  // Level 6
+  { word: "benevolent", level: 6, pos: "adj.", zh: "仁慈的；慈善的", kk: "[bəˋnɛvələnt]", example: "A benevolent donor helped the team.", exampleZh: "一位仁慈的捐贈者幫助了球隊。", collocations: ["benevolent act"] },
+  { word: "fluctuate", level: 6, pos: "v.", zh: "波動；起伏", kk: "[ˋflʌktʃʊ͵et]", example: "Prices fluctuate every week.", exampleZh: "價格每週都會波動。", collocations: ["fluctuate between"] },
+  { word: "inevitable", level: 6, pos: "adj.", zh: "不可避免的", kk: "[ɪnˋɛvətəb!]", example: "Change is inevitable.", exampleZh: "改變是不可避免的。", collocations: ["inevitable result"] },
+  { word: "vulnerable", level: 6, pos: "adj.", zh: "脆弱的；易受攻擊的", kk: "[ˋvʌlnərəb!]", example: "Young plants are vulnerable to frost.", exampleZh: "幼苗很容易受霜害。", collocations: ["vulnerable to"] },
+  // Level 7
+  { word: "ambiguous", level: 7, pos: "adj.", zh: "模稜兩可的", kk: "[æmˋbɪgjʊəs]", example: "His reply was ambiguous.", exampleZh: "他的回覆模稜兩可。", collocations: ["ambiguous meaning"] },
+  { word: "eloquent", level: 7, pos: "adj.", zh: "雄辯的；有說服力的", kk: "[ˋɛləkwənt]", example: "She gave an eloquent speech.", exampleZh: "她發表了一場有說服力的演說。", collocations: ["eloquent speaker"] },
+  { word: "ubiquitous", level: 7, pos: "adj.", zh: "無所不在的", kk: "[juˋbɪkwətəs]", example: "Smartphones are ubiquitous today.", exampleZh: "智慧型手機如今無所不在。", collocations: ["become ubiquitous"] },
+  { word: "resilient", level: 7, pos: "adj.", zh: "有韌性的；能迅速恢復的", kk: "[rɪˋzɪljənt]", example: "Athletes need to be resilient.", exampleZh: "運動員需要具備韌性。", collocations: ["resilient mind"] }
 ];
 
-let offsetMs = Number(localStorage.getItem(KEY_OFFSET) || 0);
-let meta = JSON.parse(localStorage.getItem(KEY_META) || '{"streak":0,"lastDay":"","todayWater":0,"fruits":0}');
+let timeOffsetMs = Number(localStorage.getItem(KEY_OFFSET) || 0);
+let meta = JSON.parse(localStorage.getItem(KEY_META) || '{"streak":0,"lastDay":"","todayDone":0,"fruits":0}');
 let words = loadWords();
-let tab = "farm";
-let queue = [];
-let qIdx = 0;
-let revealed = false;
+let activeTab = "farm";
+let selectedLevel = 1; // 田園分級 (1~7)
+let quizQueue = []; // [{ wordObj, mode: 'en2zh'|'zh2en'|'listen2zh' }]
+let currentQ = null;
+let answered = false;
 
-const now = () => Date.now() + offsetMs;
-const dayKey = (ts = now()) => new Date(ts).toISOString().slice(0, 10);
+const now = () => Date.now() + timeOffsetMs;
+const dayStr = (ts = now()) => new Date(ts).toISOString().slice(0, 10);
 
 function loadWords() {
   try {
     const raw = JSON.parse(localStorage.getItem(KEY_WORDS));
-    if (Array.isArray(raw) && raw.length) return raw;
-  } catch {}
-  return STARTER.map((w, i) => ({ ...w, id: "s" + i, stage: 0, nextReview: 0, planted: false }));
+    if (Array.isArray(raw) && raw.length > 0) return raw;
+  } catch (e) {}
+  return STARTER_WORDS.map((w, i) => ({ ...w, id: "w_" + i, stage: 0, nextReview: 0 }));
 }
-function save() {
+
+function saveAll() {
   localStorage.setItem(KEY_WORDS, JSON.stringify(words));
   localStorage.setItem(KEY_META, JSON.stringify(meta));
 }
+
 function toast(msg) {
   const el = document.getElementById("toast");
-  el.textContent = msg; el.style.display = "block";
-  clearTimeout(el._t); el._t = setTimeout(() => el.style.display = "none", 2000);
+  el.textContent = msg;
+  el.style.display = "block";
+  clearTimeout(el._t);
+  el._t = setTimeout(() => { el.style.display = "none"; }, 2200);
 }
-function speak(txt) {
-  if (!("speechSynthesis" in window)) return;
-  speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(txt); u.lang = "en-US"; speechSynthesis.speak(u);
+
+function speak(text) {
+  if (!("speechSynthesis" in window)) return toast("此瀏覽器不支援語音");
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = "en-US";
+  u.rate = 0.9;
+  window.speechSynthesis.speak(u);
 }
-function filtered() {
-  const lv = document.getElementById("levelFilter").value;
-  return lv === "all" ? words : words.filter(w => String(w.level) === lv);
-}
-function hud() {
-  const today = dayKey();
+
+function updateHud() {
+  const today = dayStr();
   if (meta.lastDay && meta.lastDay !== today) {
-    const diff = (new Date(today) - new Date(meta.lastDay)) / 86400000;
+    const diff = Math.round((new Date(today) - new Date(meta.lastDay)) / 86400000);
     if (diff > 1) meta.streak = 0;
-    meta.todayWater = 0;
+    meta.todayDone = 0;
   }
   document.getElementById("hudStreak").textContent = meta.streak;
-  document.getElementById("hudToday").textContent = meta.todayWater;
+  document.getElementById("hudToday").textContent = meta.todayDone;
   document.getElementById("hudFruits").textContent = meta.fruits;
 }
 
+function getLevelWords(lv) {
+  return words.filter(w => Number(w.level) === Number(lv));
+}
+
 function renderFarm() {
-  const list = filtered();
-  const chunks = [];
-  for (let i = 0; i < list.length; i += PLOT_SIZE) chunks.push(list.slice(i, i + PLOT_SIZE));
+  const box = document.getElementById("view-farm");
+  const lvStrip = [1, 2, 3, 4, 5, 6, 7].map(lv => {
+    const count = getLevelWords(lv).length;
+    return `<button class="lv-btn ${selectedLevel === lv ? 'active' : ''}" onclick="setLevel(${lv})">Lv.${lv} (${count})</button>`;
+  }).join("");
+
+  const list = getLevelWords(selectedLevel);
+  const plots = [];
+  for (let i = 0; i < list.length; i += PLOT_SIZE) plots.push(list.slice(i, i + PLOT_SIZE));
+
   const t = now();
-  document.getElementById("tab-farm").innerHTML = `<div class="plots-grid">` + chunks.map((grp, idx) => {
-    const due = grp.filter(w => (w.nextReview || 0) <= t).length;
-    const mastered = grp.filter(w => (w.stage || 0) >= CURVE_DAYS.length).length;
-    const cls = mastered === grp.length ? "harvest" : (due > 0 ? "due" : "");
-    const status = mastered === grp.length ? "可收成" : (due > 0 ? `待澆水 ${due}` : "成長中");
-    return `<div class="plot ${cls}" onclick="startPlot(${idx})">
-      <div class="plot-top"><span>地塊 #${idx + 1}</span><span>${status}</span></div>
-      <div class="plot-title">${grp.length} 字</div>
-      <div class="bar"><i style="width:${Math.round(mastered / grp.length * 100)}%"></i></div>
-    </div>`;
-  }).join("") + `</div>`;
+  const plotsHtml = plots.length === 0
+    ? `<div class="empty-msg">這個等級還沒有單字喔！請點上方「匯入 JSON/CSV」加入 7000 單。</div>`
+    : plots.map((grp, idx) => {
+        const due = grp.filter(w => (w.nextReview || 0) <= t).length;
+        const mastered = grp.filter(w => (w.stage || 0) >= CURVE_DAYS.length).length;
+        const newCount = grp.filter(w => (w.stage || 0) === 0).length;
+
+        let sprite = "🟫";
+        let cls = "";
+        let status = `未播種 ${newCount}`;
+        if (mastered === grp.length) {
+          sprite = "🌾"; cls = "done"; status = "可收成！";
+        } else if (newCount === grp.length) {
+          sprite = "🟫"; cls = ""; status = `點擊播種 (${grp.length}字)`;
+        } else if (due > 0) {
+          sprite = "🥀"; cls = "due"; status = `缺水待澆 ${due}`;
+        } else {
+          sprite = "🌱"; cls = "wet"; status = `成長中 (${mastered}/${grp.length})`;
+        }
+
+        const pct = Math.round((mastered / grp.length) * 100);
+        return `
+          <div class="plot-tile ${cls}" onclick="enterPlot(${selectedLevel}, ${idx})">
+            <div class="plot-label">Lv.${selectedLevel} 田地 #${idx + 1}</div>
+            <div class="plot-sprite">${sprite}</div>
+            <div class="plot-sub">${status}</div>
+            <div class="px-bar"><div style="width:${pct}%"></div></div>
+          </div>
+        `;
+      }).join("");
+
+  box.innerHTML = `
+    <div style="margin-bottom:8px;font-weight:bold;">選擇田園等級（Level 1 ～ 7）：</div>
+    <div class="level-strip">${lvStrip}</div>
+    <div class="farm-ground">${plotsHtml}</div>
+    <div style="margin-top:10px;font-size:0.85rem;color:#6b4e31;">
+      圖例：🟫 未播種 🥀 缺水（到期複習） 🌱 成長中 🌾 精通（30天完成）<br/>
+      點擊任意一格田地，立即進入「英選中／中選英／聽音選中」三種題型混合測驗！
+    </div>
+  `;
 }
 
-function startPlot(idx) {
-  const list = filtered();
-  queue = list.slice(idx * PLOT_SIZE, (idx + 1) * PLOT_SIZE);
-  qIdx = 0; revealed = false;
-  switchTab("study");
+function setLevel(lv) {
+  selectedLevel = lv;
+  renderFarm();
 }
 
-function renderStudy() {
-  const box = document.getElementById("tab-study");
-  if (!queue.length) queue = filtered().filter(w => (w.nextReview || 0) <= now());
-  if (!queue.length || qIdx >= queue.length) {
-    box.innerHTML = `<div class="card" style="text-align:center;">這批地塊澆水完成！<br><br><button class="btn-primary" onclick="switchTab('farm')">回字彙地塊</button></div>`;
-    return;
+function enterPlot(lv, plotIdx) {
+  const list = getLevelWords(lv);
+  const grp = list.slice(plotIdx * PLOT_SIZE, (plotIdx + 1) * PLOT_SIZE);
+  if (grp.length === 0) return;
+
+  // 為這塊地每個單字指派 3 種題型（輪替分配，確保三種都練得到）
+  const modes = ["en2zh", "zh2en", "listen2zh"];
+  quizQueue = grp.map((w, i) => ({ wordObj: w, mode: modes[i % 3] }));
+  // 打亂順序
+  quizQueue.sort(() => Math.random() - 0.5);
+  currentQ = null;
+  answered = false;
+  switchTab("quiz");
+}
+
+function buildOptions(targetWord, isEnOption) {
+  const pool = words.filter(w => w.id !== targetWord.id);
+  const distractors = [];
+  const shuffled = [...pool].sort(() => Math.random() - 0.5);
+  for (const w of shuffled) {
+    if (distractors.length >= 3) break;
+    const val = isEnOption ? w.word : w.zh;
+    if (val && val !== (isEnOption ? targetWord.word : targetWord.zh) && !distractors.some(d => (isEnOption ? d.word : d.zh) === val)) {
+      distractors.push(w);
+    }
   }
-  const w = queue[qIdx];
-  const stage = w.stage || 0;
-  const stageLabel = stage === 0 ? "播種中" : (stage >= CURVE_DAYS.length ? "已精通 (30天)" : `第${stage}階 (${CURVE_DAYS[stage - 1]}天)`);
-  box.innerHTML = `<div class="card">
-    <div class="card-head"><span>Lv.${w.level} · ${qIdx + 1}/${queue.length}</span><span>${stageLabel}</span></div>
-    <div class="word">${w.word}</div>
-    <div class="kk">${w.kk || ""} <button onclick="speak('${w.word.replace(/'/g,"\\'")}')">🔊</button></div>
-    <div class="reveal ${revealed ? "show" : ""}">
-      <div class="zh">${w.pos || ""} ${w.zh || ""}</div>
-      <div class="ex">${w.example || ""}</div>
-      <div class="ex-zh">${w.exampleZh || ""}</div>
-      <div class="tags">${(w.collocations || []).map(c => `<span class="tag">${c}</span>`).join("")}</div>
-    </div>
-    <div class="actions">
-      ${!revealed ? `<button class="btn-primary" onclick="revealed=true;renderStudy()">翻開字義與例句</button>` :
-        `<button class="bad" onclick="review(false)">忘記了（1天後重來）</button>
-         <button class="good" onclick="review(true)">記住了（澆水進階）</button>`}
-    </div>
-  </div>`;
+  const opts = [targetWord, ...distractors].sort(() => Math.random() - 0.5);
+  return opts;
 }
 
-function review(ok) {
-  const cur = queue[qIdx];
-  const target = words.find(x => x.id === cur.id);
-  const today = dayKey();
-  if (meta.lastDay !== today) { meta.streak += 1; meta.lastDay = today; meta.todayWater = 0; }
-  meta.todayWater += 1;
-  if (ok) {
-    const next = Math.min((target.stage || 0) + 1, CURVE_DAYS.length);
-    target.stage = next;
-    const days = CURVE_DAYS[Math.min(next - 1, CURVE_DAYS.length - 1)];
+function renderQuiz() {
+  const box = document.getElementById("view-quiz");
+  if (!currentQ) {
+    if (quizQueue.length === 0) {
+      box.innerHTML = `
+        <div style="text-align:center;padding:30px 10px;">
+          <div style="font-size:2.4rem;margin-bottom:8px;">🎉</div>
+          <div style="font-size:1.2rem;font-weight:bold;margin-bottom:10px;">這塊田地已經澆完水了！</div>
+          <button class="btn btn-green" onclick="switchTab('farm')">回到田園</button>
+        </div>
+      `;
+      return;
+    }
+    currentQ = quizQueue.shift();
+    answered = false;
+    currentQ.options = buildOptions(currentQ.wordObj, currentQ.mode === "zh2en");
+    if (currentQ.mode === "listen2zh") {
+      setTimeout(() => speak(currentQ.wordObj.word), 200);
+    }
+  }
+
+  const w = currentQ.wordObj;
+  const modeMap = {
+    en2zh: "題型 1/3：英選中",
+    zh2en: "題型 2/3：中選英",
+    listen2zh: "題型 3/3：聽英文選中文"
+  };
+
+  let qHtml = "";
+  if (currentQ.mode === "en2zh") {
+    qHtml = `<div class="q-main">${escapeHtml(w.word)}</div><div class="q-sub">${escapeHtml(w.kk || "")} <button class="btn btn-blue" style="padding:2px 8px;font-size:0.8rem;" onclick="speak('${escapeAttr(w.word)}')">🔊</button></div>`;
+  } else if (currentQ.mode === "zh2en") {
+    qHtml = `<div class="q-main">${escapeHtml(w.zh)}</div><div class="q-sub">${escapeHtml(w.pos || "")}</div>`;
+  } else {
+    qHtml = `<div class="q-main">🔊 ???</div><div class="q-sub"><button class="btn btn-yellow" onclick="speak('${escapeAttr(w.word)}')">再聽一次發音</button></div>`;
+  }
+
+  const optsHtml = currentQ.options.map((opt, idx) => {
+    const label = currentQ.mode === "zh2en" ? opt.word : opt.zh;
+    return `<button class="opt-btn" id="opt-${idx}" onclick="pickAnswer(${idx})"><span class="opt-key">${idx + 1}</span><span>${escapeHtml(label)}</span></button>`;
+  }).join("");
+
+  const stageText = w.stage === 0 ? "新種子" : `第${w.stage}階 (${CURVE_DAYS[Math.min(w.stage - 1, 6)]}天)`;
+  box.innerHTML = `
+    <div class="quiz-top">
+      <span class="mode-pill">${modeMap[currentQ.mode]}</span>
+      <span>剩餘 <b>${quizQueue.length + 1}</b> 題 ｜ Lv.${w.level} · ${stageText}</span>
+      <button class="btn" style="padding:4px 8px;font-size:0.8rem;" onclick="switchTab('farm')">回田園</button>
+    </div>
+    <div class="question-box">${qHtml}</div>
+    <div class="options-grid">${optsHtml}</div>
+    <div class="feedback-box" id="fbBox"></div>
+  `;
+}
+
+function pickAnswer(idx) {
+  if (answered || !currentQ) return;
+  answered = true;
+  const chosen = currentQ.options[idx];
+  const w = currentQ.wordObj;
+  const target = words.find(x => x.id === w.id);
+  const isRight = chosen.id === w.id;
+
+  currentQ.options.forEach((opt, i) => {
+    const btn = document.getElementById("opt-" + i);
+    btn.disabled = true;
+    if (opt.id === w.id) btn.classList.add("correct");
+    else if (i === idx && !isRight) btn.classList.add("wrong");
+  });
+
+  const today = dayStr();
+  if (meta.lastDay !== today) {
+    meta.streak += 1;
+    meta.lastDay = today;
+    meta.todayDone = 0;
+  }
+  meta.todayDone += 1;
+
+  let fbTitle = "";
+  if (isRight) {
+    const nextStage = Math.min((target.stage || 0) + 1, CURVE_DAYS.length);
+    target.stage = nextStage;
+    const days = CURVE_DAYS[Math.min(nextStage - 1, CURVE_DAYS.length - 1)];
     target.nextReview = now() + days * 86400000;
-    if (next === CURVE_DAYS.length) meta.fruits += 1;
-    toast(`💧 已澆水，${days} 天後再複習`);
+    if (nextStage === CURVE_DAYS.length) {
+      meta.fruits += 1;
+      fbTitle = `✅ 答對！獲得字彙果 +1（進入 30 天精通）`;
+    } else {
+      fbTitle = `✅ 答對！澆水成功，${days} 天後再回來複習`;
+    }
+    speak(w.word);
   } else {
     target.stage = 0;
     target.nextReview = now() + 86400000;
-    toast("↩️ 退回第 1 天重來");
+    // 答錯塞回隊伍尾端，這輪強制重練一次
+    quizQueue.push({ wordObj: target, mode: currentQ.mode });
+    fbTitle = `❌ 答錯囉！已排回本輪重答（記憶階段重置為第 1 天）`;
   }
-  save(); hud(); qIdx += 1; revealed = false; renderStudy();
+
+  saveAll();
+  updateHud();
+
+  const collocHtml = (w.collocations || []).map(c => `<span class="colloc-tag">${escapeHtml(c)}</span>`).join("");
+  const fb = document.getElementById("fbBox");
+  fb.innerHTML = `
+    <div class="fb-title">${fbTitle}</div>
+    <div class="fb-detail">
+      <b>${escapeHtml(w.word)}</b> ${escapeHtml(w.kk || "")} — ${escapeHtml(w.pos || "")} ${escapeHtml(w.zh || "")}<br/>
+      ${w.example ? `例句：${escapeHtml(w.example)}<br/><span style="color:#6b4e31;">${escapeHtml(w.exampleZh || "")}</span><br/>` : ""}
+      ${collocHtml}
+    </div>
+    <div style="margin-top:10px;text-align:right;">
+      <button class="btn btn-green" onclick="nextQuestion()">下一題 ▶</button>
+    </div>
+  `;
+  fb.classList.add("show");
+}
+
+function nextQuestion() {
+  currentQ = null;
+  renderQuiz();
 }
 
 function renderTurtles() {
-  const turtles = [
-    { name: "草泥龜", need: 0 }, { name: "晨露龜", need: 1 }, { name: "小花龜", need: 3 },
-    { name: "學測龜", need: 5 }, { name: "七千單龜", need: 10 }
+  const list = [
+    { icon: "🐢", name: "泥土小龜", need: 0 },
+    { icon: "🌿", name: "嫩芽草龜", need: 1 },
+    { icon: "💧", name: "晨露水龜", need: 3 },
+    { icon: "🌻", name: "陽光花龜", need: 5 },
+    { icon: "👑", name: "學測七千單王龜", need: 10 }
   ];
-  document.getElementById("tab-turtles").innerHTML = `<div class="turtle-box">` + turtles.map(t => {
-    const ok = meta.fruits >= t.need;
-    return `<div class="turtle ${ok ? "unlocked" : ""}"><b>${t.name}</b><br><small>${ok ? "已解鎖" : `需 ${t.need} 顆字彙果`}</small></div>`;
-  }).join("") + `</div>`;
+  document.getElementById("view-turtles").innerHTML = `
+    <div style="margin-bottom:10px;font-weight:bold;">收成 30 天精通單字即可獲得字彙果，解鎖像素烏龜：</div>
+    <div class="turtle-grid">
+      ${list.map(t => {
+        const ok = meta.fruits >= t.need;
+        return `<div class="turtle-card ${ok ? 'unlocked' : ''}">
+          <div style="font-size:2.2rem;">${ok ? t.icon : '🔒'}</div>
+          <b>${t.name}</b><br/>
+          <small>${ok ? '已解鎖！' : `需 ${t.need} 顆果實`}</small>
+        </div>`;
+      }).join("")}
+    </div>
+  `;
 }
 
-function renderList() {
-  const list = [...filtered()].sort((a, b) => a.word.localeCompare(b.word));
-  document.getElementById("tab-list").innerHTML = list.map(w =>
-    `<div class="row"><div><b>${w.word}</b> <small>Lv.${w.level} ${w.kk || ""}</small><br><small>${w.zh || ""}</small></div><small>第${w.stage || 0}階</small></div>`
-  ).join("");
+function renderDict() {
+  const box = document.getElementById("view-dict");
+  box.innerHTML = `
+    <input class="search-input" id="dictSearch" placeholder="搜尋單字或中文..." oninput="filterDict()" />
+    <div id="dictList"></div>
+  `;
+  filterDict();
+}
+
+function filterDict() {
+  const q = (document.getElementById("dictSearch")?.value || "").toLowerCase().trim();
+  const list = words.filter(w => !q || w.word.toLowerCase().includes(q) || (w.zh || "").includes(q));
+  document.getElementById("dictList").innerHTML = list.map(w => `
+    <div class="word-row">
+      <div>
+        <b>${escapeHtml(w.word)}</b> <small style="color:#6b4e31;">Lv.${w.level} ${escapeHtml(w.kk || "")}</small><br/>
+        <small>${escapeHtml(w.pos || "")} ${escapeHtml(w.zh || "")}</small>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <small>第${w.stage || 0}階</small>
+        <button class="btn btn-blue" style="padding:3px 8px;font-size:0.8rem;" onclick="speak('${escapeAttr(w.word)}')">🔊</button>
+      </div>
+    </div>
+  `).join("") || `<div style="padding:20px;text-align:center;">找不到符合的單字</div>`;
 }
 
 function switchTab(name) {
-  tab = name;
+  activeTab = name;
   document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
-  ["farm","study","turtles","list"].forEach(k => document.getElementById("tab-" + k).style.display = k === name ? "block" : "none");
+  ["farm", "quiz", "turtles", "dict"].forEach(k => {
+    document.getElementById("view-" + k).style.display = k === name ? "block" : "none";
+  });
   if (name === "farm") renderFarm();
-  if (name === "study") renderStudy();
+  if (name === "quiz") renderQuiz();
   if (name === "turtles") renderTurtles();
-  if (name === "list") renderList();
+  if (name === "dict") renderDict();
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+}
+function escapeAttr(s) {
+  return String(s).replace(/\\/g, "\\\\").replace(/'/g, "\\'");
 }
 
 document.querySelectorAll(".tab").forEach(b => b.addEventListener("click", () => switchTab(b.dataset.tab)));
-document.getElementById("levelFilter").addEventListener("change", () => { queue = []; switchTab(tab); });
-document.getElementById("btnFast").addEventListener("click", () => { offsetMs += 86400000; localStorage.setItem(KEY_OFFSET, offsetMs); toast("⏩ 快轉 1 天"); switchTab(tab); });
-document.getElementById("btnExport").addEventListener("click", () => {
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([JSON.stringify({ meta, words }, null, 2)], { type: "application/json" }));
-  a.download = "vocabfarm-backup.json"; a.click();
+
+document.getElementById("btnFast").addEventListener("click", () => {
+  timeOffsetMs += 86400000;
+  localStorage.setItem(KEY_OFFSET, String(timeOffsetMs));
+  toast("⏩ 已快轉 1 天，缺水田地已更新！");
+  switchTab(activeTab);
 });
-document.getElementById("importFile").addEventListener("change", e => {
-  const f = e.target.files[0]; if (!f) return;
+
+document.getElementById("btnReset").addEventListener("click", () => {
+  if (!confirm("確定要重置所有澆水進度與果實嗎？")) return;
+  words.forEach(w => { w.stage = 0; w.nextReview = 0; });
+  meta = { streak: 0, lastDay: "", todayDone: 0, fruits: 0 };
+  timeOffsetMs = 0;
+  localStorage.setItem(KEY_OFFSET, "0");
+  saveAll();
+  updateHud();
+  switchTab("farm");
+  toast("已重置全部進度");
+});
+
+document.getElementById("btnExport").addEventListener("click", () => {
+  const blob = new Blob([JSON.stringify({ meta, words }, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "pixel-vocab-backup.json";
+  a.click();
+  toast("已匯出備份檔");
+});
+
+document.getElementById("fileImport").addEventListener("change", (e) => {
+  const f = e.target.files[0];
+  if (!f) return;
   const r = new FileReader();
   r.onload = () => {
     try {
-      const data = JSON.parse(r.result);
-      const arr = Array.isArray(data) ? data : data.words;
-      if (!Array.isArray(arr) || !arr.length) return toast("格式不符");
-      words = arr.map((x, i) => ({
-        id: x.id || "imp_" + i, word: x.word || x.english || "", level: Number(x.level || x.lv || 1),
-        pos: x.pos || "", zh: x.zh || x.meaning || "", kk: x.kk || x.phonetic || "",
-        example: x.example || "", exampleZh: x.exampleZh || "", collocations: x.collocations || [],
-        stage: Number(x.stage || 0), nextReview: Number(x.nextReview || 0)
-      })).filter(x => x.word);
-      if (data.meta) meta = { ...meta, ...data.meta };
-      save(); hud(); queue = []; toast(`已匯入 ${words.length} 字`); switchTab("farm");
-    } catch { toast("匯入失敗"); }
+      const txt = r.result.trim();
+      let imported = [];
+      if (f.name.toLowerCase().endsWith(".json")) {
+        const data = JSON.parse(txt);
+        const arr = Array.isArray(data) ? data : data.words;
+        if (!Array.isArray(arr)) throw new Error("格式錯誤");
+        imported = arr.map((x, i) => ({
+          id: x.id || "imp_" + i,
+          word: x.word || x.english || "",
+          level: Math.min(7, Math.max(1, Number(x.level || x.lv || 1))),
+          pos: x.pos || "",
+          zh: x.zh || x.meaning || x.chinese || "",
+          kk: x.kk || x.phonetic || "",
+          example: x.example || "",
+          exampleZh: x.exampleZh || "",
+          collocations: Array.isArray(x.collocations) ? x.collocations : [],
+          stage: Number(x.stage || 0),
+          nextReview: Number(x.nextReview || 0)
+        })).filter(x => x.word);
+        if (data.meta) meta = { ...meta, ...data.meta };
+      } else {
+        txt.split(/\r?\n/).filter(Boolean).forEach((line, i) => {
+          const cols = line.split(",");
+          if (i === 0 && cols[0].toLowerCase().includes("word")) return;
+          if (!cols[0]) return;
+          imported.push({
+            id: "csv_" + i,
+            word: cols[0].trim(),
+            level: Math.min(7, Math.max(1, Number((cols[1] || 1).trim()) || 1)),
+            pos: "",
+            zh: (cols[2] || "").trim(),
+            kk: (cols[3] || "").trim(),
+            example: (cols[4] || "").trim(),
+            exampleZh: (cols[5] || "").trim(),
+            collocations: [],
+            stage: 0,
+            nextReview: 0
+          });
+        });
+      }
+      if (imported.length === 0) return toast("沒讀到有效單字");
+      words = imported;
+      saveAll();
+      updateHud();
+      selectedLevel = words[0].level || 1;
+      toast(`✅ 已匯入 ${words.length} 個單字！`);
+      switchTab("farm");
+    } catch {
+      toast("匯入失敗：請確認 JSON/CSV 格式");
+    }
   };
-  r.readAsText(f, "utf-8"); e.target.value = "";
+  r.readAsText(f, "utf-8");
+  e.target.value = "";
 });
 
-hud(); renderFarm();
+// 鍵盤 1~4 快速作答
+document.addEventListener("keydown", (e) => {
+  if (activeTab !== "quiz") return;
+  if (!answered && e.key >= "1" && e.key <= "4") {
+    pickAnswer(Number(e.key) - 1);
+  } else if (answered && (e.code === "Enter" || e.code === "Space")) {
+    e.preventDefault();
+    nextQuestion();
+  }
+});
+
+updateHud();
+renderFarm();
 </script>
 </body>
 </html>
